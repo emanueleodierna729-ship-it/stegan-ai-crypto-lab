@@ -21,7 +21,6 @@
       <div class="badge-privacy">100% Locale · Zero Server</div>
     </header>
 
-    <!-- TABS -->
     <nav class="tabs">
       <button class="tab active" data-tab="crypto">Analisi &amp; Cifrari</button>
       <button class="tab" data-tab="stego">Steganografia Immagini</button>
@@ -29,7 +28,6 @@
     </nav>
 
     <main class="main">
-      <!-- ==================== TAB CRYPTO ==================== -->
       <div id="tab-crypto" class="tab-content active">
         <section class="panel input-panel">
           <div class="panel-header">
@@ -125,7 +123,6 @@
         </section>
       </div>
 
-      <!-- ==================== TAB STEGO ==================== -->
       <div id="tab-stego" class="tab-content">
         <section class="panel">
           <div class="panel-header">
@@ -134,7 +131,6 @@
           <p class="muted" style="margin-bottom:1rem">Nascondi o estrai testo nei bit meno significativi dei pixel. Usa PNG per risultati lossless. Tutto avviene nel browser.</p>
 
           <div class="stego-grid">
-            <!-- LEFT: Upload + message -->
             <div class="stego-left">
               <div class="dropzone" id="dropzone">
                 <input type="file" id="image-input" accept="image/png,image/jpeg,image/webp,image/bmp" hidden />
@@ -164,7 +160,6 @@
               <div id="capacity-info" class="capacity-info muted">Carica un'immagine per vedere la capacità.</div>
             </div>
 
-            <!-- RIGHT: Previews -->
             <div class="stego-right">
               <div class="preview-box">
                 <h4>Originale</h4>
@@ -196,7 +191,36 @@
           </div>
         </section>
 
-        <!-- Bit plane viewer -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Rendi visibile (forensics)</h2>
+          </div>
+          <p class="muted" style="margin-bottom:0.85rem">
+            Amplifica i bit LSB e mostra le differenze pixel-per-pixel tra originale e stego.
+            Così vedi dove è nascosto il payload.
+          </p>
+          <div class="tool-row" style="margin-bottom:1rem">
+            <button id="btn-show-diff" class="btn btn-primary" disabled>Differenza × amplificata</button>
+            <button id="btn-amplify-lsb" class="btn btn-tool" disabled>Amplifica LSB (RGB)</button>
+            <button id="btn-lsb-heatmap" class="btn btn-tool" disabled>Heatmap LSB</button>
+          </div>
+          <div class="stego-grid">
+            <div class="preview-box">
+              <h4 id="vis-title-a">Vista forensica A</h4>
+              <div class="canvas-wrap">
+                <canvas id="canvas-vis-a"></canvas>
+              </div>
+            </div>
+            <div class="preview-box">
+              <h4 id="vis-title-b">Vista forensica B</h4>
+              <div class="canvas-wrap">
+                <canvas id="canvas-vis-b"></canvas>
+              </div>
+            </div>
+          </div>
+          <p id="vis-info" class="hint" style="margin-top:0.75rem">Carica un'immagine (e genera uno stego) per attivare le viste.</p>
+        </section>
+
         <section class="panel">
           <div class="panel-header">
             <h2>Bit-Plane Viewer</h2>
@@ -207,7 +231,6 @@
         </section>
       </div>
 
-      <!-- ==================== TAB ABOUT ==================== -->
       <div id="tab-about" class="tab-content">
         <section class="panel">
           <h2>STEGAN AI — Crypto Lab</h2>
@@ -222,6 +245,7 @@
             <li><strong>Hashing</strong> — SHA-256 (Web Crypto API)</li>
             <li><strong>Steganografia LSB</strong> — Nascondi/estrai testo in PNG/JPEG, password opzionale, capacità, download</li>
             <li><strong>Bit-Plane Viewer</strong> — Ispezione dei piani di bit dell'immagine</li>
+            <li><strong>Forensics</strong> — Differenza amplificata, LSB amplificato, heatmap LSB per rendere visibile il payload</li>
           </ul>
           <h3 style="margin-top:1.5rem; margin-bottom:0.5rem">Note tecniche</h3>
           <ul class="about-list">
