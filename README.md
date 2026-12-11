@@ -1,70 +1,49 @@
 # STEGAN AI — Crypto Lab
 
-Laboratorio web **client-side** per steganografia LSB, analisi euristica, riconoscimento e decodifica di codifiche, cifrari classici e impronte crittografiche.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Client-side](https://img.shields.io/badge/100%25-Client--Side-22c55e)](#)
+[![No Server](https://img.shields.io/badge/Privacy-Zero%20Server-purple)](#)
+[![GitHub Pages](https://img.shields.io/badge/Demo-GitHub%20Pages-black)](https://emanueleodierna729-ship-it.github.io/stegan-ai-crypto-lab/)
 
-**100% Privacy** — tutta l'elaborazione avviene localmente nel browser. Nessun dato viene inviato a server esterni.
+> Laboratorio web **client-side** per **steganografia LSB**, analisi euristica, cifrari classici e hashing.
+> Tutto gira nel browser. **Nessun dato lascia il tuo PC.**
+
+**Repo:** https://github.com/emanueleodierna729-ship-it/stegan-ai-crypto-lab  
+**Demo (dopo Pages):** https://emanueleodierna729-ship-it.github.io/stegan-ai-crypto-lab/
+
+---
+
+## Perché esiste
+
+Tool leggero per CTF, OSINT leggero, studio di crittografia classica e **steganografia su immagini** — senza account, senza backend, senza tracking.
 
 ## Funzionalità
 
-### Steganografia LSB (Immagini)
-- **Nascondi messaggio** nei bit meno significativi (R/G/B) di un'immagine
-- **Estrai messaggio** automaticamente (header di lunghezza 32-bit)
-- **Password opzionale** (XOR sul payload prima dell'embedding)
-- Calcolo capacità in tempo reale
-- Download del PNG stego
-- **Bit-Plane Viewer** (piani 0–7 del canale rosso) per ispezione visiva
-- Supporto PNG / JPEG / WebP / BMP (PNG fortemente consigliato)
+### Steganografia LSB (immagini)
+- Nascondi / estrai testo nei bit meno significativi (R/G/B)
+- Password opzionale (XOR sul payload)
+- Capacità in tempo reale + download PNG stego
+- **Forensics:** differenza amplificata, LSB amplify, heatmap LSB
+- Bit-plane viewer (piani 0–7)
 
-### Analisi automatica
-- Rilevamento euristico di **Base64**, **Esadecimale**, **Binario**, **URL encoding**
-- Candidati **Cesare** con scoring IT/EN
-- Statistiche sui caratteri (lettere, cifre, spazi, entropia di Shannon)
+### Analisi & cifrari
+- Rilevamento Base64 / Hex / Binario / URL / candidati Cesare (IT+EN)
+- Base64, Hex, URL, Binario, Unicode Escape
+- Cesare (26 shift), Atbash, ROT13, Vigenère, XOR
+- SHA-256 (Web Crypto API)
 
-### Codifiche e conversioni
-| Operazione       | Direzione          |
-|------------------|--------------------|
-| Base64           | Encode / Decode    |
-| Hex              | Encode / Decode    |
-| URL              | Encode / Decode    |
-| Binario          | Testo ↔ Binario    |
-| Unicode Escape   | Escape / Unescape  |
+## Quick start
 
-### Cifrari classici
-- **Cesare** — brute-force su tutti i 26 shift (con evidenziazione dei candidati più probabili)
-- **Atbash**
-- **ROT13**
-- **Vigenère** (encrypt / decrypt con chiave testuale)
-- **XOR** con chiave testuale (output raw + hex se non stampabile)
-
-### Hashing
-- **SHA-256** tramite Web Crypto API (richiede HTTPS o `localhost`)
-
-## Utilizzo
-
-### Locale
-Apri semplicemente `index.html` in un browser moderno.
-
-> **Nota:** `crypto.subtle` (SHA-256) funziona solo su contesti sicuri (HTTPS o `http://localhost`). Per l'uso completo è consigliato GitHub Pages.
-
-### GitHub Pages
-Abilita GitHub Pages dalle impostazioni del repository (Settings → Pages → Source: Deploy from a branch → `main` / root).
-
-L'app sarà disponibile su:
-```
-https://emanueleodierna729-ship-it.github.io/stegan-ai-crypto-lab/
+```bash
+git clone https://github.com/emanueleodierna729-ship-it/stegan-ai-crypto-lab.git
+cd stegan-ai-crypto-lab
+# apri index.html nel browser
 ```
 
-## Note tecniche steganografia
-- Usa 1 bit per canale RGB → 3 bit per pixel
-- Capacità ≈ `(width × height × 3 − 32) / 8` byte
-- Header di 32 bit (lunghezza del payload) all'inizio del bitstream
-- Password → XOR del payload con la chiave ripetuta
-- PNG = lossless → i bit LSB restano intatti. JPEG può degradarli.
+Oppure abilita **GitHub Pages**: Settings → Pages → branch `main` / root.
 
 ## Stack
-- HTML5 + CSS3 (dark theme, responsive, tab UI)
-- Vanilla JavaScript (zero dipendenze)
-- Canvas API + Web Crypto API
+HTML5 · CSS3 · Vanilla JS · Canvas API · Web Crypto — **zero dipendenze**
 
 ## Licenza
-MIT — fai quello che vuoi.
+MIT
