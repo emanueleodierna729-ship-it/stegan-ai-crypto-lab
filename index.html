@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STEGAN AI — Crypto Lab</title>
+  <meta name="description" content="Laboratorio web client-side per analisi euristica, riconoscimento e decodifica di codifiche, cifrari classici e impronte crittografiche. 100% privacy." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">🔐</span>
+        <div>
+          <h1>STEGAN AI</h1>
+          <p class="tagline">Crypto Lab — Analisi &amp; Decodifica Client-Side</p>
+        </div>
+      </div>
+      <div class="badge-privacy">100% Locale · Zero Server</div>
+    </header>
+
+    <main class="main">
+      <!-- INPUT -->
+      <section class="panel input-panel">
+        <div class="panel-header">
+          <h2>Input</h2>
+          <div class="actions">
+            <button id="btn-clear" class="btn btn-ghost" title="Pulisci">Pulisci</button>
+            <button id="btn-paste" class="btn btn-ghost" title="Incolla">Incolla</button>
+          </div>
+        </div>
+        <textarea id="input" placeholder="Incolla qui testo cifrato, Base64, Hex, binario, ciphertext Cesare/Vigenère..." rows="6" spellcheck="false"></textarea>
+        <div class="stats-bar" id="input-stats">0 caratteri</div>
+      </section>
+
+      <!-- AUTO ANALYSIS -->
+      <section class="panel analysis-panel">
+        <div class="panel-header">
+          <h2>Analisi Automatica</h2>
+          <button id="btn-analyze" class="btn btn-primary">Analizza</button>
+        </div>
+        <div id="analysis-results" class="analysis-results">
+          <p class="muted">Incolla del testo e premi Analizza per il rilevamento euristico.</p>
+        </div>
+      </section>
+
+      <!-- TOOLS GRID -->
+      <section class="tools-grid">
+        <!-- ENCODINGS -->
+        <div class="panel tool-panel">
+          <h3>Codifiche</h3>
+          <div class="tool-row">
+            <button class="btn btn-tool" data-action="b64-encode">Base64 Encode</button>
+            <button class="btn btn-tool" data-action="b64-decode">Base64 Decode</button>
+          </div>
+          <div class="tool-row">
+            <button class="btn btn-tool" data-action="hex-encode">Hex Encode</button>
+            <button class="btn btn-tool" data-action="hex-decode">Hex Decode</button>
+          </div>
+          <div class="tool-row">
+            <button class="btn btn-tool" data-action="url-decode">URL Decode</button>
+            <button class="btn btn-tool" data-action="url-encode">URL Encode</button>
+          </div>
+          <div class="tool-row">
+            <button class="btn btn-tool" data-action="bin-encode">Binario → Testo</button>
+            <button class="btn btn-tool" data-action="bin-decode">Testo → Binario</button>
+          </div>
+          <div class="tool-row">
+            <button class="btn btn-tool" data-action="unicode-escape">Unicode Escape</button>
+            <button class="btn btn-tool" data-action="unicode-unescape">Unicode Unescape</button>
+          </div>
+        </div>
+
+        <!-- CLASSIC CIPHERS -->
+        <div class="panel tool-panel">
+          <h3>Cifrari Classici</h3>
+          <div class="tool-row">
+            <button class="btn btn-tool" data-action="caesar-bruteforce">Cesare (tutti i 26)</button>
+            <button class="btn btn-tool" data-action="rot13">ROT13</button>
+          </div>
+          <div class="tool-row">
+            <button class="btn btn-tool" data-action="atbash">Atbash</button>
+          </div>
+          <div class="key-input">
+            <label for="vigenere-key">Chiave Vigenère</label>
+            <input type="text" id="vigenere-key" placeholder="chiave..." />
+            <div class="tool-row">
+              <button class="btn btn-tool" data-action="vigenere-encrypt">Vigenère Encrypt</button>
+              <button class="btn btn-tool" data-action="vigenere-decrypt">Vigenère Decrypt</button>
+            </div>
+          </div>
+          <div class="key-input">
+            <label for="xor-key">Chiave XOR (testo)</label>
+            <input type="text" id="xor-key" placeholder="chiave..." />
+            <div class="tool-row">
+              <button class="btn btn-tool" data-action="xor">XOR</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- HASHING -->
+        <div class="panel tool-panel">
+          <h3>Hashing</h3>
+          <div class="tool-row">
+            <button class="btn btn-tool" data-action="sha256">SHA-256</button>
+          </div>
+          <p class="hint">Usa Web Crypto API · elaborazione locale</p>
+        </div>
+      </section>
+
+      <!-- OUTPUT -->
+      <section class="panel output-panel">
+        <div class="panel-header">
+          <h2>Output</h2>
+          <div class="actions">
+            <button id="btn-copy" class="btn btn-ghost">Copia</button>
+            <button id="btn-use-as-input" class="btn btn-ghost">Usa come Input</button>
+          </div>
+        </div>
+        <pre id="output" class="output">I risultati appariranno qui...</pre>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>STEGAN AI — Crypto Lab · Tutto elaborato nel tuo browser · Nessun dato inviato</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
