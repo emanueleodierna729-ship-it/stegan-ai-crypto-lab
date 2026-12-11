@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>STEGAN AI — Crypto Lab</title>
-  <meta name="description" content="Laboratorio web client-side per analisi euristica, riconoscimento e decodifica di codifiche, cifrari classici e impronte crittografiche. 100% privacy." />
+  <meta name="description" content="Laboratorio web client-side: steganografia LSB, analisi euristica, cifrari classici e hashing. 100% privacy." />
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>" />
 </head>
@@ -15,112 +15,227 @@
         <span class="logo-icon">🔐</span>
         <div>
           <h1>STEGAN AI</h1>
-          <p class="tagline">Crypto Lab — Analisi &amp; Decodifica Client-Side</p>
+          <p class="tagline">Crypto Lab — Steganografia · Analisi · Cifrari · Hash</p>
         </div>
       </div>
       <div class="badge-privacy">100% Locale · Zero Server</div>
     </header>
 
+    <!-- TABS -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="crypto">Analisi &amp; Cifrari</button>
+      <button class="tab" data-tab="stego">Steganografia Immagini</button>
+      <button class="tab" data-tab="about">Info</button>
+    </nav>
+
     <main class="main">
-      <!-- INPUT -->
-      <section class="panel input-panel">
-        <div class="panel-header">
-          <h2>Input</h2>
-          <div class="actions">
-            <button id="btn-clear" class="btn btn-ghost" title="Pulisci">Pulisci</button>
-            <button id="btn-paste" class="btn btn-ghost" title="Incolla">Incolla</button>
-          </div>
-        </div>
-        <textarea id="input" placeholder="Incolla qui testo cifrato, Base64, Hex, binario, ciphertext Cesare/Vigenère..." rows="6" spellcheck="false"></textarea>
-        <div class="stats-bar" id="input-stats">0 caratteri</div>
-      </section>
-
-      <!-- AUTO ANALYSIS -->
-      <section class="panel analysis-panel">
-        <div class="panel-header">
-          <h2>Analisi Automatica</h2>
-          <button id="btn-analyze" class="btn btn-primary">Analizza</button>
-        </div>
-        <div id="analysis-results" class="analysis-results">
-          <p class="muted">Incolla del testo e premi Analizza per il rilevamento euristico.</p>
-        </div>
-      </section>
-
-      <!-- TOOLS GRID -->
-      <section class="tools-grid">
-        <!-- ENCODINGS -->
-        <div class="panel tool-panel">
-          <h3>Codifiche</h3>
-          <div class="tool-row">
-            <button class="btn btn-tool" data-action="b64-encode">Base64 Encode</button>
-            <button class="btn btn-tool" data-action="b64-decode">Base64 Decode</button>
-          </div>
-          <div class="tool-row">
-            <button class="btn btn-tool" data-action="hex-encode">Hex Encode</button>
-            <button class="btn btn-tool" data-action="hex-decode">Hex Decode</button>
-          </div>
-          <div class="tool-row">
-            <button class="btn btn-tool" data-action="url-decode">URL Decode</button>
-            <button class="btn btn-tool" data-action="url-encode">URL Encode</button>
-          </div>
-          <div class="tool-row">
-            <button class="btn btn-tool" data-action="bin-encode">Binario → Testo</button>
-            <button class="btn btn-tool" data-action="bin-decode">Testo → Binario</button>
-          </div>
-          <div class="tool-row">
-            <button class="btn btn-tool" data-action="unicode-escape">Unicode Escape</button>
-            <button class="btn btn-tool" data-action="unicode-unescape">Unicode Unescape</button>
-          </div>
-        </div>
-
-        <!-- CLASSIC CIPHERS -->
-        <div class="panel tool-panel">
-          <h3>Cifrari Classici</h3>
-          <div class="tool-row">
-            <button class="btn btn-tool" data-action="caesar-bruteforce">Cesare (tutti i 26)</button>
-            <button class="btn btn-tool" data-action="rot13">ROT13</button>
-          </div>
-          <div class="tool-row">
-            <button class="btn btn-tool" data-action="atbash">Atbash</button>
-          </div>
-          <div class="key-input">
-            <label for="vigenere-key">Chiave Vigenère</label>
-            <input type="text" id="vigenere-key" placeholder="chiave..." />
-            <div class="tool-row">
-              <button class="btn btn-tool" data-action="vigenere-encrypt">Vigenère Encrypt</button>
-              <button class="btn btn-tool" data-action="vigenere-decrypt">Vigenère Decrypt</button>
+      <!-- ==================== TAB CRYPTO ==================== -->
+      <div id="tab-crypto" class="tab-content active">
+        <section class="panel input-panel">
+          <div class="panel-header">
+            <h2>Input</h2>
+            <div class="actions">
+              <button id="btn-clear" class="btn btn-ghost">Pulisci</button>
+              <button id="btn-paste" class="btn btn-ghost">Incolla</button>
             </div>
           </div>
-          <div class="key-input">
-            <label for="xor-key">Chiave XOR (testo)</label>
-            <input type="text" id="xor-key" placeholder="chiave..." />
+          <textarea id="input" placeholder="Incolla testo cifrato, Base64, Hex, binario, ciphertext Cesare/Vigenère..." rows="5" spellcheck="false"></textarea>
+          <div class="stats-bar" id="input-stats">0 caratteri</div>
+        </section>
+
+        <section class="panel analysis-panel">
+          <div class="panel-header">
+            <h2>Analisi Automatica</h2>
+            <button id="btn-analyze" class="btn btn-primary">Analizza</button>
+          </div>
+          <div id="analysis-results" class="analysis-results">
+            <p class="muted">Incolla del testo e premi Analizza per il rilevamento euristico.</p>
+          </div>
+        </section>
+
+        <section class="tools-grid">
+          <div class="panel tool-panel">
+            <h3>Codifiche</h3>
             <div class="tool-row">
-              <button class="btn btn-tool" data-action="xor">XOR</button>
+              <button class="btn btn-tool" data-action="b64-encode">Base64 Encode</button>
+              <button class="btn btn-tool" data-action="b64-decode">Base64 Decode</button>
+            </div>
+            <div class="tool-row">
+              <button class="btn btn-tool" data-action="hex-encode">Hex Encode</button>
+              <button class="btn btn-tool" data-action="hex-decode">Hex Decode</button>
+            </div>
+            <div class="tool-row">
+              <button class="btn btn-tool" data-action="url-decode">URL Decode</button>
+              <button class="btn btn-tool" data-action="url-encode">URL Encode</button>
+            </div>
+            <div class="tool-row">
+              <button class="btn btn-tool" data-action="bin-encode">Binario → Testo</button>
+              <button class="btn btn-tool" data-action="bin-decode">Testo → Binario</button>
+            </div>
+            <div class="tool-row">
+              <button class="btn btn-tool" data-action="unicode-escape">Unicode Escape</button>
+              <button class="btn btn-tool" data-action="unicode-unescape">Unicode Unescape</button>
             </div>
           </div>
-        </div>
 
-        <!-- HASHING -->
-        <div class="panel tool-panel">
-          <h3>Hashing</h3>
-          <div class="tool-row">
-            <button class="btn btn-tool" data-action="sha256">SHA-256</button>
+          <div class="panel tool-panel">
+            <h3>Cifrari Classici</h3>
+            <div class="tool-row">
+              <button class="btn btn-tool" data-action="caesar-bruteforce">Cesare (26 shift)</button>
+              <button class="btn btn-tool" data-action="rot13">ROT13</button>
+            </div>
+            <div class="tool-row">
+              <button class="btn btn-tool" data-action="atbash">Atbash</button>
+            </div>
+            <div class="key-input">
+              <label for="vigenere-key">Chiave Vigenère</label>
+              <input type="text" id="vigenere-key" placeholder="chiave..." />
+              <div class="tool-row">
+                <button class="btn btn-tool" data-action="vigenere-encrypt">Encrypt</button>
+                <button class="btn btn-tool" data-action="vigenere-decrypt">Decrypt</button>
+              </div>
+            </div>
+            <div class="key-input">
+              <label for="xor-key">Chiave XOR</label>
+              <input type="text" id="xor-key" placeholder="chiave..." />
+              <div class="tool-row">
+                <button class="btn btn-tool" data-action="xor">XOR</button>
+              </div>
+            </div>
           </div>
-          <p class="hint">Usa Web Crypto API · elaborazione locale</p>
-        </div>
-      </section>
 
-      <!-- OUTPUT -->
-      <section class="panel output-panel">
-        <div class="panel-header">
-          <h2>Output</h2>
-          <div class="actions">
-            <button id="btn-copy" class="btn btn-ghost">Copia</button>
-            <button id="btn-use-as-input" class="btn btn-ghost">Usa come Input</button>
+          <div class="panel tool-panel">
+            <h3>Hashing</h3>
+            <div class="tool-row">
+              <button class="btn btn-tool" data-action="sha256">SHA-256</button>
+            </div>
+            <p class="hint">Web Crypto API · elaborazione locale</p>
           </div>
-        </div>
-        <pre id="output" class="output">I risultati appariranno qui...</pre>
-      </section>
+        </section>
+
+        <section class="panel output-panel">
+          <div class="panel-header">
+            <h2>Output</h2>
+            <div class="actions">
+              <button id="btn-copy" class="btn btn-ghost">Copia</button>
+              <button id="btn-use-as-input" class="btn btn-ghost">Usa come Input</button>
+            </div>
+          </div>
+          <pre id="output" class="output">I risultati appariranno qui...</pre>
+        </section>
+      </div>
+
+      <!-- ==================== TAB STEGO ==================== -->
+      <div id="tab-stego" class="tab-content">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Steganografia LSB (Immagini)</h2>
+          </div>
+          <p class="muted" style="margin-bottom:1rem">Nascondi o estrai testo nei bit meno significativi dei pixel. Usa PNG per risultati lossless. Tutto avviene nel browser.</p>
+
+          <div class="stego-grid">
+            <!-- LEFT: Upload + message -->
+            <div class="stego-left">
+              <div class="dropzone" id="dropzone">
+                <input type="file" id="image-input" accept="image/png,image/jpeg,image/webp,image/bmp" hidden />
+                <div class="dropzone-content">
+                  <span class="drop-icon">🖼️</span>
+                  <p>Trascina un'immagine qui<br>o <button type="button" class="link-btn" id="btn-browse">scegli file</button></p>
+                  <p class="hint">PNG consigliato · max ~10 MB</p>
+                </div>
+              </div>
+
+              <div class="key-input" style="margin-top:1rem">
+                <label for="stego-message">Messaggio da nascondere</label>
+                <textarea id="stego-message" rows="3" placeholder="Scrivi o incolla il testo segreto..."></textarea>
+              </div>
+
+              <div class="key-input">
+                <label for="stego-password">Password (opzionale)</label>
+                <input type="password" id="stego-password" placeholder="Lascia vuoto se non serve" />
+                <p class="hint">Se impostata, il messaggio viene XOR-ato prima dell'embedding</p>
+              </div>
+
+              <div class="tool-row" style="margin-top:1rem">
+                <button id="btn-hide" class="btn btn-primary" style="flex:1">Nascondi Messaggio</button>
+                <button id="btn-extract" class="btn btn-tool" style="flex:1">Estrai Messaggio</button>
+              </div>
+
+              <div id="capacity-info" class="capacity-info muted">Carica un'immagine per vedere la capacità.</div>
+            </div>
+
+            <!-- RIGHT: Previews -->
+            <div class="stego-right">
+              <div class="preview-box">
+                <h4>Originale</h4>
+                <div class="canvas-wrap">
+                  <canvas id="canvas-original"></canvas>
+                  <p id="no-image-msg" class="muted">Nessuna immagine caricata</p>
+                </div>
+                <div id="img-meta" class="img-meta muted"></div>
+              </div>
+              <div class="preview-box">
+                <h4>Stego (dopo embedding)</h4>
+                <div class="canvas-wrap">
+                  <canvas id="canvas-stego"></canvas>
+                </div>
+                <div class="tool-row" style="margin-top:0.5rem">
+                  <button id="btn-download-stego" class="btn btn-ghost" disabled>Scarica PNG Stego</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:1.25rem; margin-bottom:0">
+            <h3>Messaggio estratto</h3>
+            <pre id="extracted-output" class="output">L'estrazione apparirà qui...</pre>
+            <div class="actions" style="margin-top:0.5rem">
+              <button id="btn-copy-extracted" class="btn btn-ghost">Copia</button>
+              <button id="btn-send-to-crypto" class="btn btn-ghost">Invia ad Analisi</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bit plane viewer -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Bit-Plane Viewer</h2>
+            <button id="btn-show-bitplanes" class="btn btn-primary" disabled>Mostra Bit Planes</button>
+          </div>
+          <p class="muted" style="margin-bottom:0.75rem">Visualizza i piani di bit (0 = LSB). Utile per ispezionare se c'è del payload nascosto.</p>
+          <div id="bitplane-grid" class="bitplane-grid"></div>
+        </section>
+      </div>
+
+      <!-- ==================== TAB ABOUT ==================== -->
+      <div id="tab-about" class="tab-content">
+        <section class="panel">
+          <h2>STEGAN AI — Crypto Lab</h2>
+          <p style="margin:1rem 0; color:var(--text-muted)">
+            Laboratorio completamente client-side. Nessun dato lascia il tuo browser.
+          </p>
+          <h3 style="margin-top:1.5rem; margin-bottom:0.5rem">Funzionalità</h3>
+          <ul class="about-list">
+            <li><strong>Analisi euristica</strong> — Base64, Hex, Binario, URL, candidati Cesare (IT/EN), entropia</li>
+            <li><strong>Codifiche</strong> — Base64, Hex, URL, Binario, Unicode Escape (bidirezionali)</li>
+            <li><strong>Cifrari classici</strong> — Cesare (26 shift), Atbash, ROT13, Vigenère, XOR</li>
+            <li><strong>Hashing</strong> — SHA-256 (Web Crypto API)</li>
+            <li><strong>Steganografia LSB</strong> — Nascondi/estrai testo in PNG/JPEG, password opzionale, capacità, download</li>
+            <li><strong>Bit-Plane Viewer</strong> — Ispezione dei piani di bit dell'immagine</li>
+          </ul>
+          <h3 style="margin-top:1.5rem; margin-bottom:0.5rem">Note tecniche</h3>
+          <ul class="about-list">
+            <li>LSB usa 1 bit per canale RGB (3 bit per pixel). Capacità ≈ (larghezza × altezza × 3) / 8 byte.</li>
+            <li>Il messaggio è preceduto da un header di 32 bit (lunghezza) per l'estrazione automatica.</li>
+            <li>Se imposti una password, il payload viene XOR-ato con la chiave ripetuta prima dell'embedding.</li>
+            <li>PNG è fortemente consigliato (lossless). JPEG può degradare i bit LSB a causa della compressione.</li>
+            <li>SHA-256 richiede contesto sicuro (HTTPS o localhost).</li>
+          </ul>
+          <p style="margin-top:1.5rem; font-size:0.85rem; color:var(--text-muted)">
+            MIT License · Tutto elaborato localmente
+          </p>
+        </section>
+      </div>
     </main>
 
     <footer class="footer">
