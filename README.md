@@ -1,49 +1,44 @@
 # STEGAN AI — Crypto Lab
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Client-side](https://img.shields.io/badge/100%25-Client--Side-22c55e)](#)
-[![No Server](https://img.shields.io/badge/Privacy-Zero%20Server-purple)](#)
-[![GitHub Pages](https://img.shields.io/badge/Demo-GitHub%20Pages-black)](https://emanueleodierna729-ship-it.github.io/stegan-ai-crypto-lab/)
+Laboratorio web **client-side** (un solo `index.html`) per analisi euristica, codifiche, cifrari classici, SHA-256 e steganografia LSB.
 
-> Laboratorio web **client-side** per **steganografia LSB**, analisi euristica, cifrari classici e hashing.
-> Tutto gira nel browser. **Nessun dato lascia il tuo PC.**
+**Demo:** https://emanueleodierna729-ship-it.github.io/stegan-ai-crypto-lab/
 
-**Repo:** https://github.com/emanueleodierna729-ship-it/stegan-ai-crypto-lab  
-**Demo (dopo Pages):** https://emanueleodierna729-ship-it.github.io/stegan-ai-crypto-lab/
+Tutta l'elaborazione resta nel browser. Nessun testo o immagine viene inviato a un server.
 
----
+## Funzioni
 
-## Perché esiste
+- Analisi: Base64, esadecimale, binario, URL, ipotesi Cesare, lunghezze compatibili con MD5 / SHA-1 / SHA-256
+- Conversioni UTF-8: Base64 (anche url-safe), hex, binario, escape Unicode
+- Cifrari: Cesare (26 shift), Atbash, ROT13, Vigenère, XOR su caratteri
+- SHA-256 (Web Crypto, richiede HTTPS o localhost)
+- Steganografia LSB su RGB, firma `STEG` + lunghezza 32 bit, output PNG
 
-Tool leggero per CTF, OSINT leggero, studio di crittografia classica e **steganografia su immagini** — senza account, senza backend, senza tracking.
+## Report test (v1.2)
 
-## Funzionalità
+Eseguiti in Node 22 sul codice reale della pagina (funzioni esposte come `window.STEGAN`):
 
-### Steganografia LSB (immagini)
-- Nascondi / estrai testo nei bit meno significativi (R/G/B)
-- Password opzionale (XOR sul payload)
-- Capacità in tempo reale + download PNG stego
-- **Forensics:** differenza amplificata, LSB amplify, heatmap LSB
-- Bit-plane viewer (piani 0–7)
+| Caso | Esito |
+|---|---|
+| Base64 / hex / binario, incluso Unicode e stringa da 120.000 caratteri | ok |
+| ROT13, Atbash, Vigenère, XOR (round-trip) | ok |
+| SHA-256 di `abc` (vettore noto) e pulsante UI | ok |
+| LSB: nascondi/estrai messaggio UTF-8 | ok |
+| Solo il bit meno significativo cambia, il canale alpha resta intatto | ok |
+| Immagine senza firma rifiutata | ok |
+| Capacità esatta (8×8 = 16 byte) accettata, 17 byte rifiutati | ok |
+| Firma o lunghezza alterate rifiutate | ok |
 
-### Analisi & cifrari
-- Rilevamento Base64 / Hex / Binario / URL / candidati Cesare (IT+EN)
-- Base64, Hex, URL, Binario, Unicode Escape
-- Cesare (26 shift), Atbash, ROT13, Vigenère, XOR
-- SHA-256 (Web Crypto API)
+25 test, 0 falliti.
 
-## Quick start
+## Correzione rispetto alla bozza 1.1
 
-```bash
-git clone https://github.com/emanueleodierna729-ship-it/stegan-ai-crypto-lab.git
-cd stegan-ai-crypto-lab
-# apri index.html nel browser
-```
+La firma a 5 byte `STEG1` e la lunghezza a 32 bit partivano dallo stesso offset: il byte `1` veniva sovrascritto e la lettura non trovava mai il messaggio. Ora la firma è `STEG` (4 byte) e la lunghezza occupa i 4 byte successivi.
 
-Oppure abilita **GitHub Pages**: Settings → Pages → branch `main` / root.
+## Pagine
 
-## Stack
-HTML5 · CSS3 · Vanilla JS · Canvas API · Web Crypto — **zero dipendenze**
+Settings → Pages → branch `main` / root.
 
 ## Licenza
+
 MIT
