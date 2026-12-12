@@ -1,273 +1,410 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STEGAN AI — Crypto Lab</title>
-  <meta name="description" content="Laboratorio web client-side: steganografia LSB, analisi euristica, cifrari classici e hashing. 100% privacy." />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101722">
+<title>STEGAN AI — Crypto Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0b111a;--panel:#131d2a;--panel2:#182536;--line:#29394d;--txt:#e8eef6;--muted:#9aabc0;--accent:#59d5c5;--blue:#77a9ff;--warn:#ffcf79}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#173044 0,transparent 36%),var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:26px max(20px,calc((100vw - 1180px)/2));border-bottom:1px solid var(--line);background:#0b111acc}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border:1px solid #3c827e;border-radius:12px;display:grid;place-items:center;color:var(--accent);font-weight:900;font-size:20px}
+h1{font-size:21px;letter-spacing:2px;margin:0}header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1180px;margin:24px auto;padding:0 18px 50px;display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.panel{background:linear-gradient(160deg,var(--panel),#101925);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+.panel h2{font-size:16px;margin:0 0 14px}.sub{color:var(--muted);font-size:12px;margin-top:-8px;margin-bottom:14px}
+label{display:block;color:#c5d2e1;font-size:13px;margin:12px 0 6px}
+textarea,input,select{width:100%;background:#0b131e;color:var(--txt);border:1px solid #34465d;border-radius:10px;padding:11px 12px;font:inherit;outline:none}
+textarea{min-height:210px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}
+input[type="file"]{padding:9px;font-size:13px}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #59d5c51a}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+button{border:1px solid #3a526a;background:#1a2b3d;color:var(--txt);padding:10px 13px;border-radius:10px;font-weight:650;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#08201e}button:hover{filter:brightness(1.12)}button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.tab{font-size:12px;padding:8px 11px}.tab.active{border-color:var(--accent);color:var(--accent);background:#173534}
+.result{background:#0a131e;border:1px solid var(--line);border-radius:11px;padding:12px;margin-top:10px;overflow-wrap:anywhere}
+.result pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:13px/1.55 ui-monospace,monospace}
+.muted{color:var(--muted)}.tag{display:inline-block;font-size:11px;color:var(--accent);border:1px solid #356e69;border-radius:99px;padding:2px 8px;margin:0 5px 5px 0}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px;margin:8px 0}
+.card strong{display:block;font-size:13px;margin-bottom:5px}.card p{margin:0;color:#c2d0df;font-size:13px;overflow-wrap:anywhere}
+.notice{border-left:3px solid var(--warn);padding:9px 11px;background:#332a1a55;color:#e8d5b2;font-size:12px;border-radius:0 8px 8px 0;margin-top:12px}
+.stat{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:7px 0;border-bottom:1px solid #263648}.stat:last-child{border:0}
+.hidden{display:none!important}.small{font-size:12px}.status{color:var(--accent);min-height:20px;font-size:12px;margin-top:8px}
+.preview-box{margin-top:10px;border:1px dashed #34465d;border-radius:10px;padding:10px;background:#0b131e;text-align:center}
+.preview-box img{max-width:100%;max-height:180px;border-radius:6px;display:block;margin:0 auto 8px}
+footer{max-width:1180px;margin:-28px auto 28px;padding:0 18px;color:var(--muted);font-size:11px}
+@media(max-width:850px){main{grid-template-columns:1fr}header{padding:20px 18px}textarea{min-height:170px}}
+</style>
 </head>
 <body>
-  <div class="app">
-    <header class="header">
-      <div class="logo">
-        <span class="logo-icon">🔐</span>
-        <div>
-          <h1>STEGAN AI</h1>
-          <p class="tagline">Crypto Lab — Steganografia · Analisi · Cifrari · Hash</p>
-        </div>
-      </div>
-      <div class="badge-privacy">100% Locale · Zero Server</div>
-    </header>
+<header><div class="brand"><div class="logo">S</div><div><h1>STEGAN AI <span style="color:var(--accent)">/ CRYPTO LAB</span></h1><p>Laboratorio web per analisi, riconoscimento, decodifica e steganografia LSB locale.</p></div></div></header>
+<main>
+<section class="panel">
+<h2>01 — Input da analizzare</h2>
+<p class="sub">Incolla un testo, una stringa codificata o il messaggio da nascondere nell'immagine.</p>
+<textarea id="source" placeholder="Inserisci qui il testo da analizzare o da nascondere..."></textarea>
+<div class="actions"><button class="primary" id="analyze">Analizza automaticamente</button><button id="clear">Pulisci</button><button id="paste">Incolla</button></div>
+<div id="status" class="status" aria-live="polite"></div>
+<div class="notice">Privacy: tutta l'elaborazione (inclusa la steganografia su Canvas) avviene nel browser. Nessun testo o immagine viene inviato a server esterni.</div>
+</section>
+<section class="panel">
+<h2>02 — Diagnostica</h2>
+<div id="diagnostics"><p class="muted small">I risultati dell'analisi compariranno qui.</p></div>
+</section>
+<section class="panel">
+<h2>03 — Decodificatori & Steganografia</h2>
+<div class="tabs">
+<button class="tab active" data-tab="encoding">Codifiche</button><button class="tab" data-tab="classical">Cifrari classici</button><button class="tab" data-tab="hash">Hash</button><button class="tab" data-tab="stego">Steganografia LSB</button>
+</div>
+<div id="encoding">
+<label for="encodingType">Formato</label>
+<select id="encodingType"><option value="base64">Base64 → testo UTF-8</option><option value="hex">Esadecimale → testo UTF-8</option><option value="url">URL decode</option><option value="binary">Binario → testo UTF-8</option><option value="unicode">Escape Unicode → testo</option><option value="base64encode">Testo → Base64</option><option value="hexencode">Testo → esadecimale</option></select>
+<div class="actions"><button class="primary" id="decode">Esegui conversione</button></div>
+</div>
+<div id="classical" class="hidden">
+<label for="cipherType">Algoritmo</label><select id="cipherType"><option value="caesar">Cesare — prova tutti i 26 shift</option><option value="atbash">Atbash</option><option value="rot13">ROT13</option><option value="vigenere">Vigenère — chiave nota</option><option value="xor">XOR — chiave testuale nota</option></select>
+<div id="keyWrap" class="hidden"><label for="key">Chiave</label><input id="key" placeholder="Inserisci la chiave"></div>
+<div class="actions"><button class="primary" id="runCipher">Decifra / analizza</button></div>
+</div>
+<div id="hash" class="hidden">
+<p class="muted small">Calcola l'impronta SHA-256 del testo inserito. Un hash non è una cifratura reversibile: non può essere decifrato senza una corrispondenza esterna.</p>
+<button class="primary" id="sha">Calcola SHA-256</button>
+</div>
+<div id="stego" class="hidden">
+<p class="muted small">Nasconde o legge bit UTF-8 nei bit meno significativi (LSB) dei canali RGB tramite Canvas. Salva sempre in PNG: JPEG distrugge i bit.</p>
+<label for="stegoFile">Seleziona immagine (PNG consigliato per la lettura)</label>
+<input type="file" id="stegoFile" accept="image/png,image/jpeg,image/webp">
+<div id="stegoInfo" class="muted small" style="margin-top:6px">Nessuna immagine caricata.</div>
+<div id="stegoPreviewBox" class="preview-box hidden">
+<img id="stegoPreview" alt="Anteprima immagine steganografica">
+<div class="actions" style="justify-content:center;margin-top:4px">
+<button id="downloadStego" class="hidden">Scarica PNG con messaggio</button>
+</div>
+</div>
+<div class="actions">
+<button class="primary" id="stegoEncode">Nascondi testo (dal box 01)</button>
+<button id="stegoDecode">Leggi messaggio dall'immagine</button>
+</div>
+<canvas id="stegoCanvas" class="hidden"></canvas>
+</div>
+<div id="decodeResult" class="result hidden"><pre id="decodeText"></pre><div class="actions"><button id="copyResult">Copia risultato</button><button id="useResult">Usa come nuovo input</button></div></div>
+</section>
+<section class="panel">
+<h2>04 — Interpretazione</h2>
+<div id="interpret"><p class="muted small">L'analisi non presume che ogni sequenza anomala sia un messaggio segreto. Qui vengono mostrati indizi tecnici verificabili e i limiti del rilevamento.</p></div>
+</section>
+</main>
+<footer>STEGAN AI Crypto Lab · Versione 1.2 · Strumento didattico. La rilevazione automatica produce ipotesi, non prove di comunicazione nascosta.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let lastResult='';
+let loadedImg=null;
+let stegoBlobUrl=null;
+let encodedPixels=null;
+const HEADER_BYTES=8;
+const MAGIC=[83,84,69,71]; // "STEG" — 4 byte, la lunghezza sta nei 4 successivi
+const setStatus=t=>{ const n=$('status'); if(n) n.textContent=t; };
+const showResult=t=>{ $('decodeResult').classList.remove('hidden'); $('decodeText').textContent=t; lastResult=t; };
+const textToBytes=s=>new TextEncoder().encode(s);
+function bytesToText(b){ return new TextDecoder('utf-8',{fatal:true}).decode(b); }
+function bytesToBinaryString(bytes){
+  let s='';
+  for(let i=0;i<bytes.length;i+=0x8000) s+=String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000));
+  return s;
+}
+function b64decode(s){
+  let clean=s.replace(/\s/g,'');
+  if(!/^[A-Za-z0-9+/_-]*={0,2}$/.test(clean)) throw Error('Caratteri non validi per Base64.');
+  clean=clean.replace(/-/g,'+').replace(/_/g,'/');
+  while(clean.length%4) clean+='=';
+  const bin=atob(clean);
+  return bytesToText(Uint8Array.from(bin,c=>c.charCodeAt(0)));
+}
+function b64encode(s){ return btoa(bytesToBinaryString(textToBytes(s))); }
+function hexdecode(s){
+  const h=s.replace(/0x/gi,'').replace(/[\s,:-]/g,'');
+  if(!h||h.length%2||!/^[0-9a-f]+$/i.test(h)) throw Error('Esadecimale non valido: servono coppie di cifre (es. 48 65 6c 6c 6f).');
+  return bytesToText(Uint8Array.from(h.match(/../g),x=>parseInt(x,16)));
+}
+function hexencode(s){ return [...textToBytes(s)].map(b=>b.toString(16).padStart(2,'0')).join(' '); }
+function binarydecode(s){
+  const bits=s.trim().split(/[\s,]+/).filter(Boolean);
+  if(!bits.length||bits.some(x=>!/^[01]{8}$/.test(x))) throw Error('Formato binario non valido: usa gruppi da 8 bit separati da spazi.');
+  return bytesToText(Uint8Array.from(bits,x=>parseInt(x,2)));
+}
+function caesar(s,n){
+  return s.replace(/[a-z]/gi,c=>{
+    const base=c===c.toUpperCase()?65:97;
+    return String.fromCharCode((c.charCodeAt(0)-base+n+2600)%26+base);
+  });
+}
+function atbash(s){
+  return s.replace(/[a-z]/gi,c=>{
+    const base=c===c.toUpperCase()?65:97;
+    return String.fromCharCode(base+25-(c.charCodeAt(0)-base));
+  });
+}
+function vigenere(s,key,decode=true){
+  const k=key.toLowerCase().replace(/[^a-z]/g,'');
+  if(!k) throw Error('La chiave Vigenère deve contenere almeno una lettera A-Z.');
+  let j=0;
+  return s.replace(/[a-z]/gi,c=>{
+    const base=c===c.toUpperCase()?65:97;
+    const shift=k.charCodeAt(j++%k.length)-97;
+    return String.fromCharCode((c.charCodeAt(0)-base+(decode?-shift:shift)+26)%26+base);
+  });
+}
+function xorText(s,key){
+  if(!key) throw Error('Inserisci una chiave testuale.');
+  let out='';
+  for(let i=0;i<s.length;i++) out+=String.fromCharCode(s.charCodeAt(i)^key.charCodeAt(i%key.length));
+  return out;
+}
+function scoreEnglishItalian(s){
+  const t=s.toLowerCase();
+  const common=[' che ',' di ',' e ',' il ',' la ',' the ',' and ','ing','zione',' per ',' un '];
+  let score=0;
+  for(const w of common) score+=(t.split(w).length-1)*w.length;
+  const letters=(t.match(/[a-zàèéìòù]/g)||[]).length;
+  const printable=(t.match(/[a-zàèéìòù0-9 .,;:!?'"()-]/g)||[]).length;
+  return score+printable*.01+letters*.001;
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c])); }
 
-    <nav class="tabs">
-      <button class="tab active" data-tab="crypto">Analisi & Cifrari</button>
-      <button class="tab" data-tab="stego">Steganografia Immagini</button>
-      <button class="tab" data-tab="about">Info</button>
-    </nav>
+function buildPayload(msgBytes){
+  if(msgBytes.length>0xffffffff) throw Error('Messaggio troppo lungo.');
+  const header=new Uint8Array(HEADER_BYTES);
+  header.set(MAGIC);
+  new DataView(header.buffer).setUint32(4, msgBytes.length, false);
+  const payload=new Uint8Array(header.length+msgBytes.length);
+  payload.set(header,0);
+  payload.set(msgBytes,header.length);
+  return payload;
+}
+function embedLsb(pixelData, msgBytes){
+  const payload=buildPayload(msgBytes);
+  const data=new Uint8ClampedArray(pixelData);
+  const totalBits=payload.length*8;
+  const availableBits=(data.length/4)*3;
+  if(totalBits>availableBits) throw Error('Messaggio troppo lungo ('+msgBytes.length+' byte). Capacità: '+(Math.floor(availableBits/8)-HEADER_BYTES)+' byte.');
+  let bitIdx=0;
+  for(let i=0;i<data.length&&bitIdx<totalBits;i+=4){
+    for(let c=0;c<3&&bitIdx<totalBits;c++){
+      const byteVal=payload[bitIdx>>3];
+      const bit=(byteVal>>(7-(bitIdx&7)))&1;
+      data[i+c]=(data[i+c]&0xFE)|bit;
+      bitIdx++;
+    }
+  }
+  return data;
+}
+function extractLsb(pixelData){
+  const data=pixelData;
+  const maxBits=(data.length/4)*3;
+  const readBytes=(startBit,byteCount)=>{
+    if(byteCount<0||startBit<0||startBit+byteCount*8>maxBits) throw Error('Dati insufficienti nell\'immagine.');
+    const out=new Uint8Array(byteCount);
+    let bitIdx=startBit;
+    for(let b=0;b<byteCount;b++){
+      let val=0;
+      for(let bit=0;bit<8;bit++){
+        const px=(bitIdx/3|0)*4;
+        const ch=bitIdx%3;
+        val=(val<<1)|(data[px+ch]&1);
+        bitIdx++;
+      }
+      out[b]=val;
+    }
+    return out;
+  };
+  const header=readBytes(0,HEADER_BYTES);
+  for(let i=0;i<MAGIC.length;i++) if(header[i]!==MAGIC[i]) throw Error('Nessun messaggio STEG valido nei bit LSB di questa immagine.');
+  const msgLen=new DataView(header.buffer, header.byteOffset, header.byteLength).getUint32(4, false);
+  const cap=Math.floor(maxBits/8)-HEADER_BYTES;
+  if(msgLen<1||msgLen>cap) throw Error('Header non valido (lunghezza '+msgLen+').');
+  return bytesToText(readBytes(HEADER_BYTES*8, msgLen));
+}
+function payloadCapacity(width,height){
+  return Math.max(0, Math.floor((width*height*3)/8)-HEADER_BYTES);
+}
 
-    <main class="main">
-      <div id="tab-crypto" class="tab-content active">
-        <section class="panel input-panel">
-          <div class="panel-header">
-            <h2>Input</h2>
-            <div class="actions">
-              <button id="btn-clear" class="btn btn-ghost">Pulisci</button>
-              <button id="btn-paste" class="btn btn-ghost">Incolla</button>
-            </div>
-          </div>
-          <textarea id="input" placeholder="Incolla testo cifrato, Base64, Hex, binario, ciphertext Cesare/Vigenère..." rows="5" spellcheck="false"></textarea>
-          <div class="stats-bar" id="input-stats">0 caratteri</div>
-        </section>
+function analyze(){
+  const s=$('source').value;
+  if(!s.trim()){ setStatus('Inserisci prima un testo.'); return; }
+  setStatus('Analisi completata localmente.');
+  const items=[], notes=[];
+  const compact=s.trim().replace(/\s/g,'');
+  if(/^[A-Za-z0-9+/_-]+={0,2}$/.test(compact)&&compact.length>=8&&compact.length%4!==1){
+    try{ items.push(['Possibile Base64','Decodifica valida: '+b64decode(s).slice(0,180)]); }catch{}
+  }
+  if(/^(?:[0-9a-fA-F]{2}[\s,:-]*){4,}$/.test(s.trim())||/^(?:0x)?[0-9a-fA-F]{8,}$/i.test(compact)){
+    try{ items.push(['Possibile esadecimale','Decodifica: '+hexdecode(s).slice(0,180)]); }catch{}
+  }
+  if(/^(?:[01]{8}[\s,]*){4,}$/.test(s.trim())){
+    try{ items.push(['Possibile binario','Decodifica: '+binarydecode(s).slice(0,180)]); }catch{}
+  }
+  if(/%[0-9a-f]{2}/i.test(s)){
+    try{ items.push(['Escape URL','Decodifica: '+decodeURIComponent(s.replace(/\+/g,' ')).slice(0,180)]); }catch{}
+  }
+  if(/[A-Za-z]/.test(s)){
+    const ranked=Array.from({length:26},(_,i)=>({shift:i,text:caesar(s,-i),score:scoreEnglishItalian(caesar(s,-i))}))
+      .sort((a,b)=>b.score-a.score);
+    const best=ranked[0], base=ranked.find(x=>x.shift===0);
+    if(best && base && best.shift!==0 && best.score>base.score*1.15+0.05){
+      items.push(['Cesare — ipotesi (non una prova)', ranked.slice(0,3).map(x=>'Shift '+x.shift+': '+x.text.slice(0,110)).join('\n')]);
+    }
+  }
+  const freq=(s.match(/[A-Za-z]/g)||[]).length;
+  const unique=new Set(s.replace(/\s/g,'')).size;
+  items.push(['Statistiche','Caratteri: '+s.length+' · Lettere: '+freq+' · Simboli distinti (senza spazi): '+unique+' · Rapporto lettere: '+(s.length?(freq/s.length*100).toFixed(1):0)+'%']);
+  if(s.length>40&&freq/Math.max(s.length,1)<.35) notes.push('Molti simboli o poche lettere: potrebbe trattarsi di dati codificati o binari, non è una prova.');
+  if(/^[A-Fa-f0-9]{32}$/.test(compact)) notes.push('Lunghezza compatibile con MD5 (128 bit). Identificazione solo per formato.');
+  if(/^[A-Fa-f0-9]{40}$/.test(compact)) notes.push('Lunghezza compatibile con SHA-1 (160 bit). Un hash non è decifrabile.');
+  if(/^[A-Fa-f0-9]{64}$/.test(compact)) notes.push('Lunghezza compatibile con SHA-256 (256 bit). Altri algoritmi possono avere la stessa lunghezza.');
+  $('diagnostics').innerHTML=items.map(([a,b])=>'<div class="card"><strong>'+esc(a)+'</strong><p>'+esc(b)+'</p></div>').join('');
+  $('interpret').innerHTML=(notes.length?notes.map(n=>'<div class="card"><p>'+esc(n)+'</p></div>').join(''):'<div class="card"><p>Nessun indicatore conclusivo. Prova i decodificatori in base al formato e alla provenienza del dato.</p></div>')
+    +'<div class="card"><strong>Nota sulla steganografia</strong><p>I bit LSB restano intatti solo in PNG. Ridimensionamento, screenshot e JPEG li distruggono. Il formato usa la firma STEG e una lunghezza a 32 bit.</p></div>';
+}
 
-        <section class="panel analysis-panel">
-          <div class="panel-header">
-            <h2>Analisi Automatica</h2>
-            <button id="btn-analyze" class="btn btn-primary">Analizza</button>
-          </div>
-          <div id="analysis-results" class="analysis-results">
-            <p class="muted">Incolla del testo e premi Analizza per il rilevamento euristico.</p>
-          </div>
-        </section>
+$('analyze').onclick=analyze;
+$('clear').onclick=()=>{
+  $('source').value='';
+  $('diagnostics').innerHTML='<p class="muted small">I risultati dell\'analisi compariranno qui.</p>';
+  $('interpret').innerHTML='<p class="muted small">L\'analisi non presume che ogni sequenza anomala sia un messaggio segreto.</p>';
+  $('decodeResult').classList.add('hidden');
+  setStatus('');
+};
+$('paste').onclick=async()=>{
+  try{ $('source').value=await navigator.clipboard.readText(); setStatus('Testo incollato.'); }
+  catch{ setStatus('Il browser non consente l\'accesso agli appunti: incolla manualmente.'); }
+};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+  ['encoding','classical','hash','stego'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));
+});
+$('cipherType').onchange=()=>$('keyWrap').classList.toggle('hidden',!['vigenere','xor'].includes($('cipherType').value));
+$('decode').onclick=()=>{
+  try{
+    const s=$('source').value, t=$('encodingType').value;
+    let v;
+    if(t==='base64') v=b64decode(s);
+    else if(t==='hex') v=hexdecode(s);
+    else if(t==='url') v=decodeURIComponent(s.replace(/\+/g,' '));
+    else if(t==='binary') v=binarydecode(s);
+    else if(t==='unicode') v=s.replace(/\\u([0-9a-f]{4})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\x([0-9a-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)));
+    else if(t==='base64encode') v=b64encode(s);
+    else if(t==='hexencode') v=hexencode(s);
+    else throw Error('Conversione sconosciuta.');
+    showResult(v);
+  }catch(e){ showResult('Errore: '+e.message); }
+};
+$('runCipher').onclick=()=>{
+  try{
+    const s=$('source').value, type=$('cipherType').value;
+    let v;
+    if(type==='caesar') v=Array.from({length:26},(_,i)=>'Shift '+i+': '+caesar(s,-i)).join('\n\n');
+    else if(type==='atbash') v=atbash(s);
+    else if(type==='rot13') v=caesar(s,13);
+    else if(type==='vigenere') v=vigenere(s,$('key').value,true);
+    else v=xorText(s,$('key').value);
+    showResult(v);
+  }catch(e){ showResult('Errore: '+e.message); }
+};
+$('sha').onclick=async()=>{
+  try{
+    const digest=await crypto.subtle.digest('SHA-256', textToBytes($('source').value));
+    showResult([...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join(''));
+  }catch(e){ showResult('SHA-256 non disponibile in questo contesto. Apri la pagina su localhost o HTTPS.'); }
+};
+$('copyResult').onclick=async()=>{
+  try{ await navigator.clipboard.writeText(lastResult); setStatus('Risultato copiato.'); }
+  catch{ setStatus('Copia non disponibile: seleziona il risultato manualmente.'); }
+};
+$('useResult').onclick=()=>{ $('source').value=lastResult; $('decodeResult').classList.add('hidden'); setStatus('Risultato trasferito nell\'input.'); };
 
-        <section class="tools-grid">
-          <div class="panel tool-panel">
-            <h3>Codifiche</h3>
-            <div class="tool-row">
-              <button class="btn btn-tool" data-action="b64-encode">Base64 Encode</button>
-              <button class="btn btn-tool" data-action="b64-decode">Base64 Decode</button>
-            </div>
-            <div class="tool-row">
-              <button class="btn btn-tool" data-action="hex-encode">Hex Encode</button>
-              <button class="btn btn-tool" data-action="hex-decode">Hex Decode</button>
-            </div>
-            <div class="tool-row">
-              <button class="btn btn-tool" data-action="url-decode">URL Decode</button>
-              <button class="btn btn-tool" data-action="url-encode">URL Encode</button>
-            </div>
-            <div class="tool-row">
-              <button class="btn btn-tool" data-action="bin-encode">Binario → Testo</button>
-              <button class="btn btn-tool" data-action="bin-decode">Testo → Binario</button>
-            </div>
-            <div class="tool-row">
-              <button class="btn btn-tool" data-action="unicode-escape">Unicode Escape</button>
-              <button class="btn btn-tool" data-action="unicode-unescape">Unicode Unescape</button>
-            </div>
-          </div>
+function currentPixels(){
+  if(encodedPixels) return encodedPixels;
+  if(!loadedImg) return null;
+  const canvas=$('stegoCanvas');
+  canvas.width=loadedImg.width;
+  canvas.height=loadedImg.height;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(loadedImg,0,0);
+  return ctx.getImageData(0,0,canvas.width,canvas.height).data;
+}
 
-          <div class="panel tool-panel">
-            <h3>Cifrari Classici</h3>
-            <div class="tool-row">
-              <button class="btn btn-tool" data-action="caesar-bruteforce">Cesare (26 shift)</button>
-              <button class="btn btn-tool" data-action="rot13">ROT13</button>
-            </div>
-            <div class="tool-row">
-              <button class="btn btn-tool" data-action="atbash">Atbash</button>
-            </div>
-            <div class="key-input">
-              <label for="vigenere-key">Chiave Vigenère</label>
-              <input type="text" id="vigenere-key" placeholder="chiave..." />
-              <div class="tool-row">
-                <button class="btn btn-tool" data-action="vigenere-encrypt">Encrypt</button>
-                <button class="btn btn-tool" data-action="vigenere-decrypt">Decrypt</button>
-              </div>
-            </div>
-            <div class="key-input">
-              <label for="xor-key">Chiave XOR</label>
-              <input type="text" id="xor-key" placeholder="chiave..." />
-              <div class="tool-row">
-                <button class="btn btn-tool" data-action="xor">XOR</button>
-              </div>
-            </div>
-          </div>
+$('stegoFile').onchange=e=>{
+  const file=e.target.files&&e.target.files[0];
+  e.target.value='';
+  if(!file) return;
+  if(!file.type.startsWith('image/')){ setStatus('Seleziona un file immagine.'); return; }
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      loadedImg=img;
+      encodedPixels=null;
+      const maxBytes=payloadCapacity(img.width,img.height);
+      $('stegoInfo').textContent='Immagine caricata: '+img.width+'×'+img.height+' px · Capacità payload: '+maxBytes+' byte UTF-8';
+      $('stegoPreview').src=ev.target.result;
+      $('stegoPreviewBox').classList.remove('hidden');
+      $('downloadStego').classList.add('hidden');
+      setStatus('Immagine pronta per codifica o lettura LSB.');
+    };
+    img.onerror=()=>setStatus('Impossibile leggere l\'immagine.');
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+};
 
-          <div class="panel tool-panel">
-            <h3>Hashing</h3>
-            <div class="tool-row">
-              <button class="btn btn-tool" data-action="sha256">SHA-256</button>
-            </div>
-            <p class="hint">Web Crypto API · elaborazione locale</p>
-          </div>
-        </section>
+$('stegoEncode').onclick=()=>{
+  try{
+    if(!loadedImg) throw Error('Carica prima un\'immagine.');
+    const msg=$('source').value;
+    if(!msg) throw Error('Inserisci prima il messaggio nel box 01.');
+    const msgBytes=textToBytes(msg);
+    const canvas=$('stegoCanvas');
+    canvas.width=loadedImg.width;
+    canvas.height=loadedImg.height;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(loadedImg,0,0);
+    const imgData=ctx.getImageData(0,0,canvas.width,canvas.height);
+    const embedded=embedLsb(imgData.data, msgBytes);
+    imgData.data.set(embedded);
+    ctx.putImageData(imgData,0,0);
+    encodedPixels=new Uint8ClampedArray(embedded);
+    canvas.toBlob(blob=>{
+      if(!blob){ showResult('Errore LSB: il browser non ha prodotto il PNG.'); return; }
+      if(stegoBlobUrl) URL.revokeObjectURL(stegoBlobUrl);
+      stegoBlobUrl=URL.createObjectURL(blob);
+      $('stegoPreview').src=stegoBlobUrl;
+      $('downloadStego').classList.remove('hidden');
+      showResult('Messaggio nascosto ('+msgBytes.length+' byte).\nScarica il PNG: JPEG e screenshot distruggono i bit LSB.');
+      setStatus('Codifica LSB completata.');
+    },'image/png');
+  }catch(e){ showResult('Errore LSB: '+e.message); }
+};
 
-        <section class="panel output-panel">
-          <div class="panel-header">
-            <h2>Output</h2>
-            <div class="actions">
-              <button id="btn-copy" class="btn btn-ghost">Copia</button>
-              <button id="btn-use-as-input" class="btn btn-ghost">Usa come Input</button>
-            </div>
-          </div>
-          <pre id="output" class="output">I risultati appariranno qui...</pre>
-        </section>
-      </div>
+$('downloadStego').onclick=()=>{
+  if(!stegoBlobUrl) return;
+  const a=document.createElement('a');
+  a.href=stegoBlobUrl;
+  a.download='stegan-ai-lsb.png';
+  a.click();
+};
 
-      <div id="tab-stego" class="tab-content">
-        <section class="panel">
-          <div class="panel-header">
-            <h2>Steganografia LSB (Immagini)</h2>
-          </div>
-          <p class="muted" style="margin-bottom:1rem">Nascondi o estrai testo nei bit meno significativi dei pixel. Usa PNG per risultati lossless. Tutto avviene nel browser.</p>
+$('stegoDecode').onclick=()=>{
+  try{
+    const pixels=currentPixels();
+    if(!pixels) throw Error('Carica prima un\'immagine PNG da leggere.');
+    const text=extractLsb(pixels);
+    showResult(text);
+    setStatus('Messaggio estratto ('+textToBytes(text).length+' byte).');
+  }catch(e){ showResult('Lettura LSB: '+e.message); }
+};
 
-          <div class="stego-grid">
-            <div class="stego-left">
-              <div class="dropzone" id="dropzone">
-                <input type="file" id="image-input" accept="image/png,image/jpeg,image/webp,image/bmp" hidden />
-                <div class="dropzone-content">
-                  <span class="drop-icon">🖼️</span>
-                  <p>Trascina un'immagine qui<br>o <button type="button" class="link-btn" id="btn-browse">scegli file</button></p>
-                  <p class="hint">PNG consigliato · max ~10 MB</p>
-                </div>
-              </div>
-
-              <div class="key-input" style="margin-top:1rem">
-                <label for="stego-message">Messaggio da nascondere</label>
-                <textarea id="stego-message" rows="3" placeholder="Scrivi o incolla il testo segreto..."></textarea>
-              </div>
-
-              <div class="key-input">
-                <label for="stego-password">Password (opzionale)</label>
-                <input type="password" id="stego-password" placeholder="Lascia vuoto se non serve" />
-                <p class="hint">Se impostata, il messaggio viene XOR-ato prima dell'embedding</p>
-              </div>
-
-              <div class="tool-row" style="margin-top:1rem">
-                <button id="btn-hide" class="btn btn-primary" style="flex:1">Nascondi Messaggio</button>
-                <button id="btn-extract" class="btn btn-tool" style="flex:1">Estrai Messaggio</button>
-              </div>
-
-              <div id="capacity-info" class="capacity-info muted">Carica un'immagine per vedere la capacità.</div>
-            </div>
-
-            <div class="stego-right">
-              <div class="preview-box">
-                <h4>Originale</h4>
-                <div class="canvas-wrap">
-                  <canvas id="canvas-original"></canvas>
-                  <p id="no-image-msg" class="muted">Nessuna immagine caricata</p>
-                </div>
-                <div id="img-meta" class="img-meta muted"></div>
-              </div>
-              <div class="preview-box">
-                <h4>Stego (dopo embedding)</h4>
-                <div class="canvas-wrap">
-                  <canvas id="canvas-stego"></canvas>
-                </div>
-                <div class="tool-row" style="margin-top:0.5rem">
-                  <button id="btn-download-stego" class="btn btn-ghost" disabled>Scarica PNG Stego</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel" style="margin-top:1.25rem; margin-bottom:0">
-            <h3>Messaggio estratto</h3>
-            <pre id="extracted-output" class="output">L'estrazione apparirà qui...</pre>
-            <div class="actions" style="margin-top:0.5rem">
-              <button id="btn-copy-extracted" class="btn btn-ghost">Copia</button>
-              <button id="btn-send-to-crypto" class="btn btn-ghost">Invia ad Analisi</button>
-            </div>
-          </div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-header">
-            <h2>Rendi visibile (forensics)</h2>
-          </div>
-          <p class="muted" style="margin-bottom:0.85rem">
-            Amplifica i bit LSB e mostra le differenze pixel-per-pixel tra originale e stego.
-            Così vedi dove è nascosto il payload.
-          </p>
-          <div class="tool-row" style="margin-bottom:1rem">
-            <button id="btn-show-diff" class="btn btn-primary" disabled>Differenza × amplificata</button>
-            <button id="btn-amplify-lsb" class="btn btn-tool" disabled>Amplifica LSB (RGB)</button>
-            <button id="btn-lsb-heatmap" class="btn btn-tool" disabled>Heatmap LSB</button>
-          </div>
-          <div class="stego-grid">
-            <div class="preview-box">
-              <h4 id="vis-title-a">Vista forensica A</h4>
-              <div class="canvas-wrap">
-                <canvas id="canvas-vis-a"></canvas>
-              </div>
-            </div>
-            <div class="preview-box">
-              <h4 id="vis-title-b">Vista forensica B</h4>
-              <div class="canvas-wrap">
-                <canvas id="canvas-vis-b"></canvas>
-              </div>
-            </div>
-          </div>
-          <p id="vis-info" class="hint" style="margin-top:0.75rem">Carica un'immagine (e genera uno stego) per attivare le viste.</p>
-        </section>
-
-        <section class="panel">
-          <div class="panel-header">
-            <h2>Bit-Plane Viewer</h2>
-            <button id="btn-show-bitplanes" class="btn btn-primary" disabled>Mostra Bit Planes</button>
-          </div>
-          <p class="muted" style="margin-bottom:0.75rem">Visualizza i piani di bit (0 = LSB). Utile per ispezionare se c'è del payload nascosto.</p>
-          <div id="bitplane-grid" class="bitplane-grid"></div>
-        </section>
-      </div>
-
-      <div id="tab-about" class="tab-content">
-        <section class="panel">
-          <h2>STEGAN AI — Crypto Lab</h2>
-          <p style="margin:1rem 0; color:var(--text-muted)">
-            Laboratorio completamente client-side. Nessun dato lascia il tuo browser.
-          </p>
-          <h3 style="margin-top:1.5rem; margin-bottom:0.5rem">Funzionalità</h3>
-          <ul class="about-list">
-            <li><strong>Analisi euristica</strong> — Base64, Hex, Binario, URL, candidati Cesare (IT/EN), entropia</li>
-            <li><strong>Codifiche</strong> — Base64, Hex, URL, Binario, Unicode Escape (bidirezionali)</li>
-            <li><strong>Cifrari classici</strong> — Cesare (26 shift), Atbash, ROT13, Vigenère, XOR</li>
-            <li><strong>Hashing</strong> — SHA-256 (Web Crypto API)</li>
-            <li><strong>Steganografia LSB</strong> — Nascondi/estrai testo in PNG/JPEG, password opzionale, capacità, download</li>
-            <li><strong>Bit-Plane Viewer</strong> — Ispezione dei piani di bit dell'immagine</li>
-            <li><strong>Forensics</strong> — Differenza amplificata, LSB amplificato, heatmap LSB per rendere visibile il payload</li>
-          </ul>
-          <h3 style="margin-top:1.5rem; margin-bottom:0.5rem">Note tecniche</h3>
-          <ul class="about-list">
-            <li>LSB usa 1 bit per canale RGB (3 bit per pixel). Capacità ≈ (larghezza × altezza × 3) / 8 byte.</li>
-            <li>Il messaggio è preceduto da un header di 32 bit (lunghezza) per l'estrazione automatica.</li>
-            <li>Se imposti una password, il payload viene XOR-ato con la chiave ripetuta prima dell'embedding.</li>
-            <li>PNG è fortemente consigliato (lossless). JPEG può degradare i bit LSB a causa della compressione.</li>
-            <li>SHA-256 richiede contesto sicuro (HTTPS o localhost).</li>
-          </ul>
-          <p style="margin-top:1.5rem; font-size:0.85rem; color:var(--text-muted)">
-            MIT License · Tutto elaborato localmente
-          </p>
-        </section>
-      </div>
-    </main>
-
-    <footer class="footer">
-      <p>STEGAN AI — Crypto Lab · Tutto elaborato nel tuo browser · Nessun dato inviato</p>
-    </footer>
-  </div>
-
-  <script src="app.js"></script>
-  <script src="stego-vis.js"></script>
-</body>
-</html>
+window.STEGAN={b64decode,b64encode,hexdecode,hexencode,binarydecode,caesar,atbash,vigenere,xorText,embedLsb,extractLsb,payloadCapacity,buildPayload,scoreEnglishItalian};
+</script>
+</body></html>
