@@ -39,8 +39,39 @@
   <h2>02 — Diagnostica</h2>
   <div id="diagnostics"><p class="muted small">I risultati dell'analisi compariranno qui.</p></div>
 </section>
+<section class="panel image-panel">
+  <h2>03 — Caricamento immagine</h2>
+  <p class="sub">Sezione dedicata per la cover della steganografia LSB. L'immagine resta nel browser e non viene inviata a server.</p>
+  <div class="format-grid">
+    <div class="card">
+      <strong>Formato</strong>
+      <p>Consigliato: <b>PNG</b>, perché conserva i bit LSB. Accettati anche JPEG, WebP e GIF per nascondere un messaggio; il file scaricato è sempre PNG. Per rileggere il testo serve il PNG salvato, non uno screenshot e non un JPEG.</p>
+    </div>
+    <div class="card">
+      <strong>Dimensione</strong>
+      <p>Consigliato: almeno <b>256×256 px</b>. Massimo: <b>8 MB</b>, lato massimo <b>4096 px</b>. Sotto gli 8×8 px l'header STEG non entra. Più pixel = più capacità.</p>
+    </div>
+  </div>
+  <div id="stegoDrop" class="dropzone dropzone-lg">
+    <p class="drop-title">Trascina qui l'immagine</p>
+    <p class="muted small">PNG, JPEG, WebP o GIF · max 8 MB · max 4096 px</p>
+    <label for="stegoFile">Oppure scegli un file</label>
+    <input type="file" id="stegoFile" accept="image/png,image/jpeg,image/webp,image/gif,.png,.jpg,.jpeg,.webp,.gif">
+    <div class="actions preview-actions">
+      <button id="clearImage" type="button" disabled>Rimuovi immagine</button>
+    </div>
+  </div>
+  <div id="stegoInfo" class="muted small stego-info">Nessuna immagine caricata.</div>
+  <p id="capacityHint" class="muted small"></p>
+  <div id="stegoPreviewBox" class="preview-box hidden">
+    <img id="stegoPreview" alt="Anteprima immagine caricata">
+    <div class="actions preview-actions">
+      <button id="downloadStego" class="hidden" type="button">Scarica PNG con messaggio</button>
+    </div>
+  </div>
+</section>
 <section class="panel">
-  <h2>03 — Decodificatori &amp; Steganografia</h2>
+  <h2>04 — Decodificatori &amp; Steganografia</h2>
   <div class="tabs" role="tablist" aria-label="Strumenti">
     <button class="tab active" type="button" role="tab" id="tab-encoding" aria-controls="encoding" aria-selected="true" data-tab="encoding">Codifiche</button>
     <button class="tab" type="button" role="tab" id="tab-classical" aria-controls="classical" aria-selected="false" tabindex="-1" data-tab="classical">Cifrari classici</button>
@@ -90,19 +121,7 @@
     <button class="primary" id="sha" type="button">Calcola SHA-256</button>
   </div>
   <div id="stego" class="hidden" role="tabpanel" aria-labelledby="tab-stego" hidden>
-    <p class="muted small">Nasconde o legge bit UTF-8 nei bit meno significativi (LSB) dei canali RGB tramite Canvas. Salva sempre in PNG: JPEG distrugge i bit.</p>
-    <div id="stegoDrop" class="dropzone">
-      <label for="stegoFile">Seleziona o trascina un'immagine (PNG consigliato per la lettura)</label>
-      <input type="file" id="stegoFile" accept="image/png,image/jpeg,image/webp,image/gif,.png,.jpg,.jpeg,.webp,.gif">
-    </div>
-    <div id="stegoInfo" class="muted small stego-info">Nessuna immagine caricata.</div>
-    <p id="capacityHint" class="muted small"></p>
-    <div id="stegoPreviewBox" class="preview-box hidden">
-      <img id="stegoPreview" alt="Anteprima immagine steganografica">
-      <div class="actions preview-actions">
-        <button id="downloadStego" class="hidden" type="button">Scarica PNG con messaggio</button>
-      </div>
-    </div>
+    <p class="muted small">Usa l'immagine caricata nella sezione 03. Nasconde o legge bit UTF-8 nei canali RGB. Salva e rileggi sempre il PNG.</p>
     <div class="actions">
       <button class="primary" id="stegoEncode" type="button">Nascondi testo (dal box 01)</button>
       <button id="stegoDecode" type="button">Leggi messaggio dall'immagine</button>
@@ -137,11 +156,11 @@
   </div>
 </section>
 <section class="panel">
-  <h2>04 — Interpretazione</h2>
+  <h2>05 — Interpretazione</h2>
   <div id="interpret"><p class="muted small">L'analisi non presume che ogni sequenza anomala sia un messaggio segreto. Qui vengono mostrati indizi tecnici verificabili e i limiti del rilevamento.</p></div>
 </section>
 </main>
-<footer>STEGAN AI Crypto Lab · Versione 1.4 · Strumento didattico. La rilevazione automatica produce ipotesi, non prove di comunicazione nascosta.</footer>
+<footer>STEGAN AI Crypto Lab · Versione 1.5 · Strumento didattico. La rilevazione automatica produce ipotesi, non prove di comunicazione nascosta.</footer>
 <script src="./js/core.js" defer></script>
 <script src="./js/app.js" defer></script>
 <script src="./js/stego-vis.js" defer></script>

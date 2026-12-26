@@ -177,11 +177,26 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .small { font-size: 12px; }
 .status { color: var(--accent); min-height: 20px; font-size: 12px; margin-top: 8px; }
 
+.image-panel { grid-column: 1 / -1; }
+.format-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
 .dropzone {
   border: 1px dashed #34465d;
   border-radius: 10px;
   padding: 10px;
   background: #0b131e;
+}
+.dropzone-lg {
+  padding: 22px 16px;
+  text-align: center;
+}
+.drop-title {
+  margin: 0 0 6px;
+  font-weight: 700;
 }
 .dropzone.dragover {
   border-color: var(--accent);
@@ -233,4 +248,5 @@ footer {
   header { padding: 20px 18px; }
   textarea { min-height: 170px; }
   .vis-grid { grid-template-columns: 1fr; }
+  .format-grid { grid-template-columns: 1fr; }
 }
