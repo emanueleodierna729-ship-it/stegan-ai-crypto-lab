@@ -1,0 +1,5 @@
+node_modules/
+dist/
+tests/_e2e.png
+.DS_Store
+*.log
