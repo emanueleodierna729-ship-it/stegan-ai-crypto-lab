@@ -111,35 +111,80 @@
     }
   });
 
+  function updateInputStats() {
+    const t = $("source").value;
+    const words = t.trim() ? t.trim().split(/\s+/).length : 0;
+    $("inputStats").textContent = t.length + " caratteri · " + words + " parole";
+    updateCapacityHint();
+  }
+
+  function updateCapacityHint() {
+    const hint = $("capacityHint");
+    if (!hint) return;
+    if (!originalPixels) {
+      hint.textContent = "";
+      return;
+    }
+    const cap = S.payloadCapacity(imageWidth, imageHeight);
+    const used = S.textToBytes($("source").value).length;
+    hint.textContent = used
+      ? "Messaggio: " + used + " byte · Capacità residua: " + Math.max(0, cap - used) + " byte"
+      : "Capacità disponibile: " + cap + " byte UTF-8";
+    hint.classList.toggle("warn", used > cap);
+  }
+
+  $("source").addEventListener("input", updateInputStats);
+  updateInputStats();
+
   $("clear").onclick = () => {
     $("source").value = "";
+    lastResult = "";
     $("diagnostics").innerHTML = '<p class="muted small">I risultati dell\'analisi compariranno qui.</p>';
     $("interpret").innerHTML =
       '<p class="muted small">L\'analisi non presume che ogni sequenza anomala sia un messaggio segreto.</p>';
     $("decodeResult").classList.add("hidden");
+    updateInputStats();
     setStatus("");
   };
 
   $("paste").onclick = async () => {
     try {
       $("source").value = await navigator.clipboard.readText();
+      updateInputStats();
       setStatus("Testo incollato.");
     } catch {
       setStatus("Il browser non consente l'accesso agli appunti: incolla manualmente.");
     }
   };
 
-  document.querySelectorAll(".tab").forEach((node) => {
-    const b = /** @type {HTMLElement} */ (node);
-    b.onclick = () => {
-      document.querySelectorAll(".tab").forEach((other) => {
-        const x = /** @type {HTMLElement} */ (other);
-        const on = x === b;
-        x.classList.toggle("active", on);
-        x.setAttribute("aria-selected", on ? "true" : "false");
-      });
-      ["encoding", "classical", "hash", "stego"].forEach((id) => $(id).classList.toggle("hidden", id !== b.dataset.tab));
-    };
+  const tabs = [...document.querySelectorAll(".tab")].map((node) => /** @type {HTMLElement} */ (node));
+  function activateTab(b) {
+    tabs.forEach((x) => {
+      const on = x === b;
+      x.classList.toggle("active", on);
+      x.setAttribute("aria-selected", on ? "true" : "false");
+      x.tabIndex = on ? 0 : -1;
+    });
+    ["encoding", "classical", "hash", "stego"].forEach((id) => {
+      const panel = $(id);
+      const on = id === b.dataset.tab;
+      panel.classList.toggle("hidden", !on);
+      panel.hidden = !on;
+    });
+  }
+  tabs.forEach((b, index) => {
+    b.onclick = () => activateTab(b);
+    b.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft" && e.key !== "Home" && e.key !== "End") return;
+      e.preventDefault();
+      let next = index;
+      if (e.key === "ArrowRight") next = (index + 1) % tabs.length;
+      if (e.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+      if (e.key === "Home") next = 0;
+      if (e.key === "End") next = tabs.length - 1;
+      activateTab(tabs[next]);
+      tabs[next].focus();
+    });
   });
 
   const syncKeyVisibility = () => {
@@ -198,6 +243,7 @@
   $("useResult").onclick = () => {
     $("source").value = lastResult;
     $("decodeResult").classList.add("hidden");
+    updateInputStats();
     setStatus("Risultato trasferito nell'input.");
   };
 
@@ -207,9 +253,7 @@
     return /\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name || "");
   }
 
-  $("stegoFile").onchange = (e) => {
-    const file = e.target.files && e.target.files[0];
-    e.target.value = "";
+  function loadImageFile(file) {
     if (!file) return;
     if (!isImageFile(file)) {
       setStatus("Seleziona un file immagine.");
@@ -221,16 +265,20 @@
     }
 
     const gen = ++loadGeneration;
-    resetStegoOutput();
-    revokeUrl(loadedObjectUrl);
-    loadedObjectUrl = URL.createObjectURL(file);
+    const nextUrl = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      if (gen !== loadGeneration) return;
+      if (gen !== loadGeneration) {
+        revokeUrl(nextUrl);
+        return;
+      }
       try {
         const width = img.naturalWidth || img.width;
         const height = img.naturalHeight || img.height;
         S.validateImageMetrics(width, height, file.size);
+        resetStegoOutput();
+        revokeUrl(loadedObjectUrl);
+        loadedObjectUrl = nextUrl;
         loadedImg = img;
         imageWidth = width;
         imageHeight = height;
@@ -248,22 +296,48 @@
         $("stegoPreview").src = loadedObjectUrl;
         $("stegoPreviewBox").classList.remove("hidden");
         $("forensicsPanel").classList.remove("hidden");
+        updateCapacityHint();
         setStatus("Immagine pronta per codifica o lettura LSB.");
         window.dispatchEvent(new Event("stegan-image-loaded"));
       } catch (err) {
-        loadedImg = null;
-        originalPixels = null;
+        revokeUrl(nextUrl);
         setStatus(err.message);
       }
     };
     img.onerror = () => {
       if (gen !== loadGeneration) return;
+      revokeUrl(nextUrl);
       setStatus("Impossibile leggere l'immagine.");
     };
-    img.src = loadedObjectUrl;
+    img.src = nextUrl;
+  }
+
+  $("stegoFile").onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    loadImageFile(file);
   };
 
+  const drop = $("stegoDrop");
+  ["dragenter", "dragover"].forEach((ev) => {
+    drop.addEventListener(ev, (e) => {
+      e.preventDefault();
+      drop.classList.add("dragover");
+    });
+  });
+  ["dragleave", "drop"].forEach((ev) => {
+    drop.addEventListener(ev, (e) => {
+      e.preventDefault();
+      drop.classList.remove("dragover");
+    });
+  });
+  drop.addEventListener("drop", (e) => {
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    loadImageFile(file);
+  });
+
   $("stegoEncode").onclick = () => {
+    const btn = $("stegoEncode");
     try {
       if (!loadedImg || !originalPixels) throw new Error("Carica prima un'immagine.");
       const msg = $("source").value;
@@ -273,7 +347,9 @@
       const canvas = paintPreviewFromPixels(embedded, imageWidth, imageHeight);
       encodedPixels = new Uint8ClampedArray(embedded);
       const gen = ++encodeGeneration;
+      btn.disabled = true;
       canvas.toBlob((blob) => {
+        btn.disabled = false;
         if (gen !== encodeGeneration) return;
         if (!blob) {
           showResult("Errore LSB: il browser non ha prodotto il PNG.");
@@ -289,6 +365,7 @@
         window.dispatchEvent(new Event("stegan-stego-ready"));
       }, "image/png");
     } catch (e) {
+      btn.disabled = false;
       showResult("Errore LSB: " + e.message);
     }
   };

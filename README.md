@@ -33,7 +33,7 @@ npm run preview
 
 - Firma LSB `STEG` + lunghezza 32 bit. Il bug della bozza 1.1 (firma `STEG1` sovrascritta dalla lunghezza) resta corretto.
 - PNG obbligatorio per rileggere il messaggio. JPEG e screenshot distruggono i bit.
-- v1.3: moduli `js/core.js`, `js/app.js`, `js/stego-vis.js`, test automatici, build di produzione e forense visiva LSB.
+- v1.4: moduli `js/core.js`, `js/app.js`, `js/stego-vis.js`, test automatici, build di produzione, forense visiva LSB, drag-and-drop e analisi più efficiente sui testi lunghi.
 
 ## Licenza
 

@@ -100,7 +100,7 @@ async function main() {
     await page.click("#decode");
     assert.equal(await page.$eval("#decodeText", (el) => el.textContent), "Ciao è — Δ");
 
-    await page.click('.tab[data-tab="hash"]');
+    await page.click("#tab-hash");
     await page.click("#sha");
     await page.waitForFunction(() => /^[0-9a-f]{64}$/.test(document.getElementById("decodeText").textContent || ""));
 

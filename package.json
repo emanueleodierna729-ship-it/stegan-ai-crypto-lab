@@ -1,6 +1,6 @@
 {
   "name": "stegan-ai-crypto-lab",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "Laboratorio web client-side per analisi, codifiche, cifrari classici e steganografia LSB.",
   "license": "MIT",

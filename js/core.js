@@ -17,7 +17,6 @@
 
   const textEncoder = new TextEncoder();
   const utf8Fatal = new TextDecoder("utf-8", { fatal: true });
-  const utf8Loose = new TextDecoder("utf-8", { fatal: false });
 
   function fail(message) {
     throw new Error(message);
@@ -42,16 +41,6 @@
       s += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
     }
     return s;
-  }
-
-  function latin1FromBytes(bytes) {
-    return bytesToBinaryString(bytes);
-  }
-
-  function bytesFromLatin1(s) {
-    const out = new Uint8Array(s.length);
-    for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i) & 0xff;
-    return out;
   }
 
   function isPrintableText(s) {
@@ -194,8 +183,8 @@
   function xorText(s, key) {
     if (!key) fail("Inserisci una chiave testuale.");
     const input = String(s ?? "");
-    const payload = input.startsWith("hex:")
-      ? hexToBytesLoose(input.slice(4))
+    const payload = /^hex:[0-9a-fA-F\s]+$/.test(input.trim())
+      ? hexToBytesLoose(input.trim().slice(4))
       : textToBytes(input);
     const keyBytes = textToBytes(key);
     const out = new Uint8Array(payload.length);
@@ -215,11 +204,24 @@
     return Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16));
   }
 
+  function countOccurrences(haystack, needle) {
+    if (!needle) return 0;
+    let count = 0;
+    let from = 0;
+    while (from <= haystack.length - needle.length) {
+      const at = haystack.indexOf(needle, from);
+      if (at === -1) break;
+      count++;
+      from = at + needle.length;
+    }
+    return count;
+  }
+
   function scoreEnglishItalian(s) {
     const t = String(s ?? "").toLowerCase();
     const common = [" che ", " di ", " e ", " il ", " la ", " the ", " and ", "ing", "zione", " per ", " un "];
     let score = 0;
-    for (const w of common) score += (t.split(w).length - 1) * w.length;
+    for (const w of common) score += countOccurrences(t, w) * w.length;
     const letters = (t.match(/[a-zàèéìòù]/g) || []).length;
     const printable = (t.match(/[a-zàèéìòù0-9 .,;:!?'"()-]/g) || []).length;
     return score + printable * 0.01 + letters * 0.001;
@@ -378,9 +380,10 @@
         /* ignore */
       }
     }
-    if (/[A-Za-z]/.test(s)) {
+    const sample = s.length > 8000 ? s.slice(0, 8000) : s;
+    if (/[A-Za-z]/.test(sample)) {
       const ranked = Array.from({ length: 26 }, (_, i) => {
-        const text = caesar(s, -i);
+        const text = caesar(sample, -i);
         return { shift: i, text, score: scoreEnglishItalian(text) };
       }).sort((a, b) => b.score - a.score);
       const best = ranked[0];
@@ -507,8 +510,6 @@
     textToBytes,
     bytesToText,
     bytesToBinaryString,
-    latin1FromBytes,
-    bytesFromLatin1,
     isPrintableText,
     b64decode,
     b64encode,
@@ -539,6 +540,5 @@
     amplifyLsb,
     lsbHeatmap,
     differenceAmplified,
-    utf8Loose,
   };
 });

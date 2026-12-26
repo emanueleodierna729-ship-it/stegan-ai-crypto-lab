@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101722">
 <meta name="description" content="Laboratorio web client-side per analisi, codifiche, cifrari classici, SHA-256 e steganografia LSB. Nessun dato esce dal browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>STEGAN AI — Crypto Lab</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>S</text></svg>">
 <link rel="stylesheet" href="./style.css">
@@ -14,7 +15,7 @@
   <div class="brand">
     <div class="logo" aria-hidden="true">S</div>
     <div>
-      <h1>STEGAN AI <span style="color:var(--accent)">/ CRYPTO LAB</span></h1>
+      <h1>STEGAN AI <span class="accent">/ CRYPTO LAB</span></h1>
       <p>Laboratorio web per analisi, riconoscimento, decodifica e steganografia LSB locale.</p>
     </div>
   </div>
@@ -25,6 +26,7 @@
   <p class="sub">Incolla un testo, una stringa codificata o il messaggio da nascondere nell'immagine. Scorciatoia: Ctrl/Cmd+Invio.</p>
   <label class="hidden" for="source">Testo di input</label>
   <textarea id="source" placeholder="Inserisci qui il testo da analizzare o da nascondere..." spellcheck="false"></textarea>
+  <p id="inputStats" class="muted small">0 caratteri · 0 parole</p>
   <div class="actions">
     <button class="primary" id="analyze" type="button">Analizza automaticamente</button>
     <button id="clear" type="button">Pulisci</button>
@@ -40,12 +42,12 @@
 <section class="panel">
   <h2>03 — Decodificatori &amp; Steganografia</h2>
   <div class="tabs" role="tablist" aria-label="Strumenti">
-    <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="encoding">Codifiche</button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-tab="classical">Cifrari classici</button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-tab="hash">Hash</button>
-    <button class="tab" type="button" role="tab" aria-selected="false" data-tab="stego">Steganografia LSB</button>
+    <button class="tab active" type="button" role="tab" id="tab-encoding" aria-controls="encoding" aria-selected="true" data-tab="encoding">Codifiche</button>
+    <button class="tab" type="button" role="tab" id="tab-classical" aria-controls="classical" aria-selected="false" tabindex="-1" data-tab="classical">Cifrari classici</button>
+    <button class="tab" type="button" role="tab" id="tab-hash" aria-controls="hash" aria-selected="false" tabindex="-1" data-tab="hash">Hash</button>
+    <button class="tab" type="button" role="tab" id="tab-stego" aria-controls="stego" aria-selected="false" tabindex="-1" data-tab="stego">Steganografia LSB</button>
   </div>
-  <div id="encoding" role="tabpanel">
+  <div id="encoding" role="tabpanel" aria-labelledby="tab-encoding">
     <label for="encodingType">Formato</label>
     <select id="encodingType">
       <option value="base64">Base64 → testo UTF-8</option>
@@ -61,7 +63,7 @@
     </select>
     <div class="actions"><button class="primary" id="decode" type="button">Esegui conversione</button></div>
   </div>
-  <div id="classical" class="hidden" role="tabpanel">
+  <div id="classical" class="hidden" role="tabpanel" aria-labelledby="tab-classical" hidden>
     <label for="cipherType">Algoritmo</label>
     <select id="cipherType">
       <option value="caesar">Cesare — prova tutti i 26 shift</option>
@@ -83,18 +85,21 @@
     </div>
     <div class="actions"><button class="primary" id="runCipher" type="button">Esegui cifrario</button></div>
   </div>
-  <div id="hash" class="hidden" role="tabpanel">
+  <div id="hash" class="hidden" role="tabpanel" aria-labelledby="tab-hash" hidden>
     <p class="muted small">Calcola l'impronta SHA-256 del testo inserito. Un hash non è una cifratura reversibile: non può essere decifrato senza una corrispondenza esterna.</p>
     <button class="primary" id="sha" type="button">Calcola SHA-256</button>
   </div>
-  <div id="stego" class="hidden" role="tabpanel">
+  <div id="stego" class="hidden" role="tabpanel" aria-labelledby="tab-stego" hidden>
     <p class="muted small">Nasconde o legge bit UTF-8 nei bit meno significativi (LSB) dei canali RGB tramite Canvas. Salva sempre in PNG: JPEG distrugge i bit.</p>
-    <label for="stegoFile">Seleziona immagine (PNG consigliato per la lettura)</label>
-    <input type="file" id="stegoFile" accept="image/png,image/jpeg,image/webp,image/gif,.png,.jpg,.jpeg,.webp,.gif">
-    <div id="stegoInfo" class="muted small" style="margin-top:6px">Nessuna immagine caricata.</div>
+    <div id="stegoDrop" class="dropzone">
+      <label for="stegoFile">Seleziona o trascina un'immagine (PNG consigliato per la lettura)</label>
+      <input type="file" id="stegoFile" accept="image/png,image/jpeg,image/webp,image/gif,.png,.jpg,.jpeg,.webp,.gif">
+    </div>
+    <div id="stegoInfo" class="muted small stego-info">Nessuna immagine caricata.</div>
+    <p id="capacityHint" class="muted small"></p>
     <div id="stegoPreviewBox" class="preview-box hidden">
       <img id="stegoPreview" alt="Anteprima immagine steganografica">
-      <div class="actions" style="justify-content:center;margin-top:4px">
+      <div class="actions preview-actions">
         <button id="downloadStego" class="hidden" type="button">Scarica PNG con messaggio</button>
       </div>
     </div>
@@ -136,9 +141,9 @@
   <div id="interpret"><p class="muted small">L'analisi non presume che ogni sequenza anomala sia un messaggio segreto. Qui vengono mostrati indizi tecnici verificabili e i limiti del rilevamento.</p></div>
 </section>
 </main>
-<footer>STEGAN AI Crypto Lab · Versione 1.3 · Strumento didattico. La rilevazione automatica produce ipotesi, non prove di comunicazione nascosta.</footer>
-<script src="./js/core.js"></script>
-<script src="./js/app.js"></script>
-<script src="./js/stego-vis.js"></script>
+<footer>STEGAN AI Crypto Lab · Versione 1.4 · Strumento didattico. La rilevazione automatica produce ipotesi, non prove di comunicazione nascosta.</footer>
+<script src="./js/core.js" defer></script>
+<script src="./js/app.js" defer></script>
+<script src="./js/stego-vis.js" defer></script>
 </body>
 </html>

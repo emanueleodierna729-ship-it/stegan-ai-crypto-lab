@@ -92,6 +92,7 @@ describe("cifrari", () => {
     const bin = S.xorText("hello", "\u0001");
     assert.equal(S.xorText(bin, "\u0001"), "hello");
     assert.throws(() => S.xorText("abc", ""), /chiave/);
+    assert.equal(S.xorText(S.xorText("hex:not-binary", "k"), "k"), "hex:not-binary");
   });
 });
 
@@ -156,6 +157,14 @@ describe("analisi e hash", () => {
   it("analyzeText riconosce Base64 UTF-8", () => {
     const result = S.analyzeText(S.b64encode("Ciao è — Δ"));
     assert.ok(result.items.some(([title]) => title === "Possibile Base64"));
+  });
+
+  it("analyzeText resta rapida su testi lunghi", () => {
+    const long = ("Il cane e il gatto sono in casa. ").repeat(4000);
+    const t0 = Date.now();
+    const result = S.analyzeText(long);
+    assert.equal(result.empty, false);
+    assert.ok(Date.now() - t0 < 1500);
   });
 
   it("SHA-256 di abc", async () => {
