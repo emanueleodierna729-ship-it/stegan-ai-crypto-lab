@@ -250,7 +250,7 @@
   function isImageFile(file) {
     if (!file) return false;
     if (file.type && file.type.startsWith("image/")) return true;
-    return /\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name || "");
+    return /\.(png|jpe?g|webp|gif)$/i.test(file.name || "");
   }
 
   function loadImageFile(file) {
@@ -260,7 +260,11 @@
       return;
     }
     if (file.size > S.MAX_FILE_BYTES) {
-      setStatus("Immagine troppo grande (max 15 MB).");
+      setStatus("Immagine troppo grande (max 8 MB).");
+      return;
+    }
+    if (file.type && S.ACCEPTED_IMAGE_TYPES.indexOf(file.type) === -1 && !/\.(png|jpe?g|webp|gif)$/i.test(file.name || "")) {
+      setStatus("Formato non supportato. Usa PNG, JPEG, WebP o GIF.");
       return;
     }
 
@@ -296,6 +300,7 @@
         $("stegoPreview").src = loadedObjectUrl;
         $("stegoPreviewBox").classList.remove("hidden");
         $("forensicsPanel").classList.remove("hidden");
+        $("clearImage").disabled = false;
         updateCapacityHint();
         setStatus("Immagine pronta per codifica o lettura LSB.");
         window.dispatchEvent(new Event("stegan-image-loaded"));
@@ -335,6 +340,25 @@
     const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
     loadImageFile(file);
   });
+
+  $("clearImage").onclick = () => {
+    loadGeneration++;
+    loadedImg = null;
+    originalPixels = null;
+    imageWidth = 0;
+    imageHeight = 0;
+    resetStegoOutput();
+    revokeUrl(loadedObjectUrl);
+    loadedObjectUrl = null;
+    $("stegoPreview").removeAttribute("src");
+    $("stegoPreviewBox").classList.add("hidden");
+    $("stegoInfo").textContent = "Nessuna immagine caricata.";
+    $("capacityHint").textContent = "";
+    $("clearImage").disabled = true;
+    $("decodeResult").classList.add("hidden");
+    lastResult = "";
+    setStatus("Immagine rimossa.");
+  };
 
   $("stegoEncode").onclick = () => {
     const btn = $("stegoEncode");

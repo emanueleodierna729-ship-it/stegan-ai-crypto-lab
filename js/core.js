@@ -11,9 +11,11 @@
 
   const HEADER_BYTES = 8;
   const MAGIC = Object.freeze([83, 84, 69, 71]); // "STEG"
-  const MAX_IMAGE_EDGE = 8192;
+  const MAX_IMAGE_EDGE = 4096;
   const MAX_IMAGE_PIXELS = 4096 * 4096;
-  const MAX_FILE_BYTES = 15 * 1024 * 1024;
+  const MAX_FILE_BYTES = 8 * 1024 * 1024;
+  const RECOMMENDED_IMAGE_EDGE = 256;
+  const ACCEPTED_IMAGE_TYPES = Object.freeze(["image/png", "image/jpeg", "image/webp", "image/gif"]);
 
   const textEncoder = new TextEncoder();
   const utf8Fatal = new TextDecoder("utf-8", { fatal: true });
@@ -311,7 +313,7 @@
 
   function validateImageMetrics(width, height, fileBytes) {
     if (fileBytes != null && fileBytes > MAX_FILE_BYTES) {
-      fail("Immagine troppo grande (max 15 MB).");
+      fail("Immagine troppo grande (max 8 MB).");
     }
     if (!width || !height) fail("Dimensioni immagine non valide.");
     if (width > MAX_IMAGE_EDGE || height > MAX_IMAGE_EDGE) {
@@ -507,6 +509,8 @@
     MAGIC,
     MAX_IMAGE_EDGE,
     MAX_FILE_BYTES,
+    RECOMMENDED_IMAGE_EDGE,
+    ACCEPTED_IMAGE_TYPES,
     textToBytes,
     bytesToText,
     bytesToBinaryString,

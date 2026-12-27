@@ -192,8 +192,8 @@ describe("forense e limiti immagine", () => {
   });
 
   it("validateImageMetrics rifiuta file e lati eccessivi", () => {
-    assert.throws(() => S.validateImageMetrics(9000, 10, 100), /lato massimo/);
-    assert.throws(() => S.validateImageMetrics(10, 10, S.MAX_FILE_BYTES + 1), /15 MB/);
+    assert.throws(() => S.validateImageMetrics(5000, 10, 100), /lato massimo/);
+    assert.throws(() => S.validateImageMetrics(10, 10, S.MAX_FILE_BYTES + 1), /8 MB/);
     assert.throws(() => S.validateImageMetrics(2, 2, 100), /troppo piccola/);
     S.validateImageMetrics(32, 32, 1000);
   });
